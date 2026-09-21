@@ -103,11 +103,3 @@ Note the `-m` — the app uses relative imports within its package, so it must b
 
 First launch loads both GGUF models into memory, which takes a few seconds to a couple of minutes depending on your hardware. After that, everything is instant — the data ships pre-built, nothing is downloaded or scraped at runtime.
 
-## Design notes
-
-A few deliberate choices worth knowing about if you're reading the code:
-
-- **The reference panel never depends on the AI model.** Every build's import code, description, and screenshot comes straight from validated scrape data — the chat model is never in the loop for that.
-- **The chat model never produces an import code itself.** Any code shown in a chat answer is inserted by the app from the database, never generated text.
-- **Numeric questions bypass the model entirely.** Testing found small local models reliably misstate specific numbers (cooldowns, durations, stack counts) even when the correct value is right there in their context. Rather than trust the model to copy a number correctly, these questions are detected and answered by showing the exact source sentence instead.
-- **Every generated answer carries a disclaimer and its sources.** So a wrong-looking answer can be traced back to whether it's a retrieval problem (wrong chunks found) or a generation problem (right chunks, wrong summary) in seconds.
