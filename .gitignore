@@ -1,0 +1,14 @@
+# GGUF model files - several GB each, way over GitHub's size limits.
+# See README.md Setup section for where to download these from.
+*.gguf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

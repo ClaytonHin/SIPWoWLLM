@@ -1,0 +1,14 @@
+# Only For Developer Installation
+# Rebuilds talents.db, screenshots, and vector_index
+
+# Headless Browser
+playwright
+# Webpage Element Picker
+pillow
+# Chat History
+langchain
+langchain-community
+# Spin Up Local LLM
+llama-cpp-python
+# Facebook's AI Similarity Search for retrieving vectorized data
+faiss-cpu

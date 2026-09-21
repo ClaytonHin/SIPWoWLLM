@@ -1,0 +1,11 @@
+# End-user dependencies
+# Installed by users so they can run the app using the pre-built data collected during the scraping process
+
+# Chat History
+langchain
+langchain-community
+# Instantiate Local LLM
+llama-cpp-python
+# Facebook's AI Similarity Search for retrieving vectored data
+faiss-cpu
+Pillow
