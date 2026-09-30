@@ -26,6 +26,23 @@ screenshots_root = os.path.join(project_root, "data", "screenshots")
 # Define the default width for images, before the canvas automatically resizes it
 default_screenshot_width = 500
 
+# Define the WoW based color palette 
+# dark purple for the main background
+# a lighter purple for cards/panels sitting on top of it so there's still visual depth,
+# gold for headers,
+# A soft cream for body text
+COLOR_BG_DARK = "#2E1650"
+COLOR_BG_PANEL = "#6B34A8"
+COLOR_HEADER_GOLD = "#FFD100"
+COLOR_BODY_TEXT = "#EDE3CC"
+# A bright sky-blue for the player's own chat lines - high contrast against the dark purple
+COLOR_USER_BLUE = "#4FC3F7"
+
+# Font sizes 
+FONT_FAMILY = ""
+BODY_FONT_SIZE = 11
+HEADER_FONT_SIZE = 13
+
 # Create an app class that contains all the functionality and data for the central GUI application
 class App:
     # Initialize the default values of the class
@@ -36,6 +53,8 @@ class App:
         self.root.title("WoWLLM Talent Advisor")
         # Define the dimensions of the windows (Width, Height)
         self.root.geometry("1500x850")
+        # Apply the WoW-inspired color palette and larger fonts to every widget in the window
+        self.apply_theme()
 
         # Local object variables that obtains its data whenever the models finish loading
         self.embedding_model = None
@@ -72,6 +91,58 @@ class App:
         # Create a object to build the class structure in the GUI
         self.load_classes()
 
+    # Create a method to apply the color palette and font sizes to every ttk widget style used in the app
+    def apply_theme(self):
+        self.root.configure(background=COLOR_BG_DARK)
+
+        body_font = (FONT_FAMILY, BODY_FONT_SIZE)
+        header_font = (FONT_FAMILY, HEADER_FONT_SIZE, "bold")
+
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+
+        # Base style every other widget style inherits from, unless overridden below
+        style.configure(".", background=COLOR_BG_DARK, foreground=COLOR_BODY_TEXT, font=body_font)
+
+        style.configure("TFrame", background=COLOR_BG_DARK)
+        style.configure("TPanedwindow", background=COLOR_BG_DARK)
+        style.configure("TLabel", background=COLOR_BG_DARK, foreground=COLOR_BODY_TEXT, font=body_font)
+        # Used for the Class/Spec labels and the model status label in the top bar
+        style.configure("Header.TLabel", background=COLOR_BG_DARK, foreground=COLOR_HEADER_GOLD, font=header_font)
+
+        # Used for each build card - a lighter purple panel sitting on top of the dark background,
+        # with a thin gold border to match the "gold border on header/title elements" look
+        style.configure("Card.TFrame", background=COLOR_BG_PANEL, bordercolor=COLOR_HEADER_GOLD, borderwidth=1, relief="solid")
+        # Same panel color but no border, for containers nested inside a card that shouldn't get
+        # their own separate gold outline (e.g. the import-code row)
+        style.configure("CardInner.TFrame", background=COLOR_BG_PANEL)
+        style.configure("CardTitle.TLabel", background=COLOR_BG_PANEL, foreground=COLOR_HEADER_GOLD, font=header_font)
+        style.configure("CardBody.TLabel", background=COLOR_BG_PANEL, foreground=COLOR_BODY_TEXT, font=body_font)
+
+        # Gold buttons with dark purple text, per the chosen palette
+        style.configure("TButton", background=COLOR_HEADER_GOLD, foreground=COLOR_BG_DARK, font=(FONT_FAMILY, BODY_FONT_SIZE, "bold"))
+        style.map("TButton",
+                  background=[("disabled", COLOR_BG_PANEL), ("active", COLOR_BODY_TEXT)],
+                  foreground=[("disabled", COLOR_BODY_TEXT), ("active", COLOR_BG_DARK)])
+
+        # Entry fields (question box, import code box) use the lighter purple so they read as distinct input areas against the dark background
+        style.configure("TEntry", fieldbackground=COLOR_BG_PANEL, foreground=COLOR_BODY_TEXT,
+                         insertcolor=COLOR_BODY_TEXT, font=body_font)
+        style.map("TEntry", fieldbackground=[("readonly", COLOR_BG_PANEL)], foreground=[("readonly", COLOR_BODY_TEXT)])
+
+        style.configure("TCombobox", fieldbackground=COLOR_BG_PANEL, background=COLOR_BG_PANEL,
+                         foreground=COLOR_BODY_TEXT, arrowcolor=COLOR_BODY_TEXT, font=body_font)
+        style.map("TCombobox", fieldbackground=[("readonly", COLOR_BG_PANEL)], foreground=[("readonly", COLOR_BODY_TEXT)])
+
+        style.configure("TScrollbar", background=COLOR_BG_PANEL, troughcolor=COLOR_BG_DARK, arrowcolor=COLOR_BODY_TEXT)
+
+        # The Combobox dropdown list is a plain Listbox under the hood, not a ttk widget, so it has to be themed separately via option_add
+        self.root.option_add("*TCombobox*Listbox.background", COLOR_BG_PANEL)
+        self.root.option_add("*TCombobox*Listbox.foreground", COLOR_BODY_TEXT)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", COLOR_HEADER_GOLD)
+        self.root.option_add("*TCombobox*Listbox.selectForeground", COLOR_BG_DARK)
+        self.root.option_add("*TCombobox*Listbox.font", body_font)
+
     # Create a method to build the overall layout of the GUI
     def build_layout(self):
         # Create a top padding bar, to push the GUI elements down
@@ -80,7 +151,7 @@ class App:
         top_bar.pack(side = "top", fill = "x")
 
         # Add a text label to specify the class dropdown menu
-        ttk.Label(top_bar, text = "Class").pack(side = "left")
+        ttk.Label(top_bar, text = "Class", style="Header.TLabel").pack(side = "left")
         # Add a dropdown box to the GUI
         self.class_combo = ttk.Combobox(top_bar, state = "readonly", width = 20)
         # Pack the dropdown box to the left side of the screen, and add some padding
@@ -88,7 +159,7 @@ class App:
         self.class_combo.bind("<<ComboboxSelected>>", self.on_class_selected)
 
         # Add a text label to specify the specialization dropdown menu
-        ttk.Label(top_bar, text="Spec:").pack(side="left")
+        ttk.Label(top_bar, text="Spec:", style="Header.TLabel").pack(side="left")
         # Add a dropdown box to the GUI
         self.spec_combo = ttk.Combobox(top_bar, state="readonly", width=24)
         # Pack the dropdown box to the left side of the screen, and add some padding
@@ -96,7 +167,7 @@ class App:
         self.spec_combo.bind("<<ComboboxSelected>>", self.on_specialization_selected)
 
         # Create a label to show the current status of the models (Ready, or Loading)
-        self.status_label = ttk.Label(top_bar, text="Loading models...")
+        self.status_label = ttk.Label(top_bar, text="Loading models...", style="Header.TLabel")
         # Pack the label to the right side of the screen
         self.status_label.pack(side="right")
 
@@ -119,7 +190,7 @@ class App:
     # Create a method to build the reference / screenshot panel 
     def build_reference_panel(self, parent):
         # Define the canvas of the screenshot panel
-        canvas = tk.Canvas(parent, highlightthickness=0)
+        canvas = tk.Canvas(parent, highlightthickness=0, background=COLOR_BG_DARK)
         # Add a scrollbar to the side of the Screenshot panel
         scrollbar = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
         self.reference_list = ttk.Frame(canvas)
@@ -166,9 +237,18 @@ class App:
     # Create a method for building the chat panel/history GUI element
     def build_chat_panel(self, parent):
         # Create the chat history box
-        self.chat_output = tk.Text(parent, wrap="word", state="disabled")
+        self.chat_output = tk.Text(
+            parent, wrap="word", state="disabled",
+            background=COLOR_BG_DARK, foreground=COLOR_BODY_TEXT, insertbackground=COLOR_BODY_TEXT,
+            font=(FONT_FAMILY, BODY_FONT_SIZE), relief="flat", padx=4, pady=4,
+        )
         # Pack the chat history
         self.chat_output.pack(side="top", fill="both", expand=True, padx=8, pady=8)
+
+        # Tags let different ranges of text inside the same Text widget get their own color -
+        # "user" for the player's own question lines, "advisor" for the model's response lines
+        self.chat_output.tag_configure("user", foreground=COLOR_USER_BLUE)
+        self.chat_output.tag_configure("advisor", foreground=COLOR_HEADER_GOLD)
 
         # Create the GUI row for the input textbox
         entry_row = ttk.Frame(parent)
@@ -337,7 +417,7 @@ class App:
     # Create a method to render the individual build cards within the reference panel
     def render_build_card(self, build):
         # Create a card element within the reference frame
-        card = ttk.Frame(self.reference_list, padding=8, relief="groove")
+        card = ttk.Frame(self.reference_list, padding=8, style="Card.TFrame")
         card.pack(side="top", fill="x", padx=4, pady=4)
 
         # Give the cards a title using the hero talent name, and the content type
@@ -346,7 +426,7 @@ class App:
         if build["is_recommended"]:
             # Notify in the title what content type the build is recommended for
             title += "  (Recommended)"
-        ttk.Label(card, text=title, font=("", 11, "bold")).pack(anchor="w")
+        ttk.Label(card, text=title, style="CardTitle.TLabel").pack(anchor="w")
 
         # Check to get the screenshot path for the build
         if build["screenshot_path"]:
@@ -358,10 +438,13 @@ class App:
         # Check to get the description for the build
         if build["description"]:
             # Update the label below the screenshot to include a small description of the build
-            ttk.Label(card, text=build["description"], wraplength=self.reference_canvas_width, justify="left").pack(anchor="w", pady=(0, 4))
+            ttk.Label(
+                card, text=build["description"], wraplength=self.reference_canvas_width, justify="left",
+                style="CardBody.TLabel",
+            ).pack(anchor="w", pady=(0, 4))
 
         # Add a row element to the bottom of each card, so import codes can be stored under the description of each build
-        code_row = ttk.Frame(card)
+        code_row = ttk.Frame(card, style="CardInner.TFrame")
         code_row.pack(side="top", fill="x")
 
         # Create a text box that contains the import code for each build
@@ -439,13 +522,13 @@ class App:
         switch_note = self.select_class_and_spec_for_question(question)
 
         # Append the user's question into the chat history textbox
-        self.append_chat_text(f"\nYou: {question}\n")
+        self.append_chat_text(f"\nYou: {question}\n", tag="user")
         # If the model detected a class and specialization
         if switch_note:
             # Add a note in the chat history, saying that the classes and specialization has been automatically switched in the reference panel
             self.append_chat_text(f"{switch_note}\n")
-        # Add the models response into the chat history    
-        self.append_chat_text("Advisor: ")
+        # Add the models response into the chat history
+        self.append_chat_text("Advisor: ", tag="advisor")
 
         # Spin up a seperate thread from the GUI, to handle LLM responses
         thread = threading.Thread(target=self.run_question, args=(question,), daemon=True)
@@ -473,7 +556,7 @@ class App:
                 kind, payload = self.stream_queue.get_nowait()
                 if kind == "piece":
                     # Append the generated text into the stream queue
-                    self.append_chat_text(payload)
+                    self.append_chat_text(payload, tag="advisor")
                 # If all of the text has been streamed to the chat history
                 elif kind == "done":
                     sources, disclaimer = payload
@@ -494,10 +577,13 @@ class App:
         self.root.after(50, self.poll_stream_queue)
 
     # Create a function to append the chat text for the text stream
-    def append_chat_text(self, text):
+    def append_chat_text(self, text, tag=None):
         self.chat_output.configure(state="normal")
         # Insert the text one character at a time, until the text is fully complete
-        self.chat_output.insert("end", text)
+        if tag:
+            self.chat_output.insert("end", text, tag)
+        else:
+            self.chat_output.insert("end", text)
         self.chat_output.see("end")
         # Disable any changes to the chat history while text is being streamed to the UI
         self.chat_output.configure(state="disabled")
