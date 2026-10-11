@@ -3,8 +3,8 @@
 import queue
 # Threading is for running the GUI and LLM on different threads 
 import threading
-# Tkinter is the GUI library
-import tkinter as tk
+# CustomTkinter is the GUI library
+import customtkinter as ctk
 
 # Import functions from the helper scripts
 from scraper.embed_chunks import load_embedding_model
@@ -45,8 +45,10 @@ def poll_for_models(app):
 
 # Create the main function
 def main():
+    # Force the dark appearance mode before the window is created, otherwise the window can briefly flash the system's light theme on startup
+    ctk.set_appearance_mode("dark")
     # Create the root GUI window
-    root = tk.Tk()
+    root = ctk.CTk()
     app = App(root)
 
     # Spin up two different threads for the GUI and the models running in the background

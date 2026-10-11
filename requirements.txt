@@ -9,3 +9,5 @@ llama-cpp-python
 # Facebook's AI Similarity Search for retrieving vectored data
 faiss-cpu
 Pillow
+# Modern looking GUI widgets (rounded corners, dropdowns, scrollable frames)
+customtkinter
