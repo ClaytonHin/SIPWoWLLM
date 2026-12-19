@@ -1,6 +1,6 @@
 # WoW Talent Advisor
 
-A desktop app for **World of Warcraft: Midnight** that lets you pick your class and spec, browse every known talent build (with copyable in-game import codes and a screenshot of each tree), and ask a locally-run AI model free-text questions about which build fits your situation — all offline, no browser or alt-tabbing required.
+A desktop app for **World of Warcraft: Midnight** that lets you pick your class and spec, browse every known talent build (with copyable in-game import codes and a screenshot of each tree), and ask a locally-run AI model questions about which build fits your situation — all offline, no browser or alt-tabbing required.
 
 The chat side is a real RAG (retrieval-augmented generation) pipeline: guide text is embedded into a local vector index, and at question time the most relevant chunks are retrieved and handed to a small local LLM (a 3B-parameter Qwen model, run through llama.cpp) to generate a grounded, sourced answer — entirely on your own machine, no API calls, no internet required once installed.
 
